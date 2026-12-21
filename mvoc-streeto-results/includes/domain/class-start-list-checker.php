@@ -174,6 +174,69 @@ class Start_List_Checker {
 	}
 
 	/**
+	 * Pairs that look like one person spelt two ways.
+	 *
+	 * An entry with no result and a runner who is not on the list, sharing a
+	 * surname and a first name that is the same or a known short form of the
+	 * other (Dan and Daniel), or one that begins the other, or a near
+	 * misspelling. Only ever a suggestion: the co-ordinator decides, and
+	 * nothing is linked here.
+	 *
+	 * @param array<string,mixed> $checked Output of check().
+	 * @return array<int,array{entry:array<string,mixed>,run:array<string,mixed>}>
+	 */
+	public function suggest_links( array $checked ): array {
+		$pairs = array();
+
+		foreach ( $checked['entries'] as $entry ) {
+			if ( self::MISSING !== $entry['status'] ) {
+				continue;
+			}
+
+			foreach ( $checked['unlisted'] as $run ) {
+				if ( self::same_person_spelt_differently(
+					(string) $entry['first_name'],
+					(string) $entry['surname'],
+					(string) ( $run['first_name'] ?? '' ),
+					(string) ( $run['surname'] ?? '' )
+				) ) {
+					$pairs[] = array(
+						'entry' => $entry,
+						'run'   => $run,
+					);
+				}
+			}
+		}
+
+		return $pairs;
+	}
+
+	/**
+	 * Whether two spellings are close enough to be worth asking about.
+	 *
+	 * @param string $first_a   First name on one side.
+	 * @param string $surname_a Surname on one side.
+	 * @param string $first_b   First name on the other.
+	 * @param string $surname_b Surname on the other.
+	 */
+	private static function same_person_spelt_differently( string $first_a, string $surname_a, string $first_b, string $surname_b ): bool {
+		if ( Name_Matcher::normalise( $surname_a ) !== Name_Matcher::normalise( $surname_b ) ) {
+			return false;
+		}
+
+		$a = Name_Matcher::normalise( $first_a );
+		$b = Name_Matcher::normalise( $first_b );
+
+		if ( '' === $a || '' === $b ) {
+			return false;
+		}
+
+		return Name_Matcher::canonical_first_name( $first_a ) === Name_Matcher::canonical_first_name( $first_b )
+			|| ( min( strlen( $a ), strlen( $b ) ) >= 3 && ( 0 === strpos( $a, $b ) || 0 === strpos( $b, $a ) ) )
+			|| Name_Matcher::similarity( $a, $b ) >= 80.0;
+	}
+
+	/**
 	 * Every way a person can be recognised: their competitor id and their name.
 	 *
 	 * A name that has a confirmed alias also stands for that competitor, which

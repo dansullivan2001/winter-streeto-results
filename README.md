@@ -44,6 +44,12 @@ It then sets the entries beside the uploads:
 - **Ran a different course from the one entered**, and **ran but not on the start
   list** (entered on the day, or under another name).
 
+Where one person is spelt two ways — Daniel on Racesignup, Dan in MapRun — the panel
+lists the pair under **Possibly the same person** (same surname, similar first name).
+**Same person — link** records the start-list spelling against the competitor the
+MapRun name is confirmed as, so it matches here and at every later event. The MapRun
+name has to be confirmed first; nothing is linked without that click.
+
 A DNS mark is a record, not a score: a runner who did not start has no result row, so
 nothing about the ranking changes. Someone marked DNS who then turns up with a result
 is flagged and counts as having started. Uploading a fresh export — after late entries —

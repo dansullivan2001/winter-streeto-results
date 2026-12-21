@@ -183,4 +183,71 @@ class StartListCheckerTest extends TestCase {
 		$this->assertSame( 'missing', $checked['entries'][0]['status'] );
 		$this->assertCount( 1, $checked['unlisted'] );
 	}
+
+	/**
+	 * Pairs suggested for a set of entries and results.
+	 *
+	 * @param array<int,array<string,mixed>> $entries Start entries.
+	 * @param array<int,array<string,mixed>> $results Result rows.
+	 * @return string[] "entry name > run name".
+	 */
+	private function suggestions( array $entries, array $results ): array {
+		$checker = new Start_List_Checker();
+
+		return array_map(
+			static fn( array $pair ): string => $pair['entry']['first_name'] . ' > ' . $pair['run']['first_name'],
+			$checker->suggest_links( $checker->check( $entries, $results, array() ) )
+		);
+	}
+
+	public function test_a_short_form_of_a_first_name_is_suggested(): void {
+		$this->assertSame(
+			array( 'Daniel > Dan' ),
+			$this->suggestions(
+				array( $this->entry( 1, 'Daniel', 'Sullivan' ) ),
+				array( $this->result( 10, 'Dan', 'Sullivan', '60', 5 ) )
+			)
+		);
+	}
+
+	public function test_a_name_that_begins_the_other_or_is_near_a_misspelling_is_suggested(): void {
+		$this->assertSame(
+			array( 'Christopher > Chris' ),
+			$this->suggestions( array( $this->entry( 1, 'Christopher', 'Marsh' ) ), array( $this->result( 10, 'Chris', 'Marsh' ) ) )
+		);
+		$this->assertSame(
+			array( 'Catherine > Katherine' ),
+			$this->suggestions( array( $this->entry( 1, 'Catherine', 'Marsh' ) ), array( $this->result( 10, 'Katherine', 'Marsh' ) ) )
+		);
+	}
+
+	public function test_a_different_surname_or_unrelated_first_name_is_not_suggested(): void {
+		$this->assertSame( array(), $this->suggestions( array( $this->entry( 1, 'Daniel', 'Sullivan' ) ), array( $this->result( 10, 'Dan', 'Smith' ) ) ) );
+		$this->assertSame( array(), $this->suggestions( array( $this->entry( 1, 'Daniel', 'Sullivan' ) ), array( $this->result( 10, 'Peter', 'Sullivan' ) ) ) );
+	}
+
+	public function test_an_entry_marked_dns_is_not_suggested_a_link(): void {
+		$this->assertSame(
+			array(),
+			$this->suggestions(
+				array( $this->entry( 1, 'Daniel', 'Sullivan', '60', true ) ),
+				array( $this->result( 10, 'Dan', 'Sullivan' ) )
+			)
+		);
+	}
+
+	public function test_linking_the_start_list_spelling_makes_the_pair_match(): void {
+		// What the Same person button does: alias the start-list spelling to
+		// the competitor the MapRun name is confirmed as.
+		$aliases = array( Name_Matcher::alias_key( 'Daniel', 'Sullivan' ) => 5 );
+
+		$checked = ( new Start_List_Checker() )->check(
+			array( $this->entry( 1, 'Daniel', 'Sullivan' ) ),
+			array( $this->result( 10, 'Dan', 'Sullivan', '60', 5 ) ),
+			$aliases
+		);
+
+		$this->assertSame( 'started', $checked['entries'][0]['status'] );
+		$this->assertSame( array(), $checked['unlisted'] );
+	}
 }

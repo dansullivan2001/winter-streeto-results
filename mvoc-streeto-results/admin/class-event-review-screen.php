@@ -1578,7 +1578,7 @@ class Event_Review_Screen {
 	 * @return array<string,mixed>
 	 */
 	private function handle_post( array $event ): array {
-		if ( ! isset( $_POST['mvoc_streeto_action'] ) && ! isset( $_POST['remove_row'] ) ) {
+		if ( ! isset( $_POST['mvoc_streeto_action'] ) && ! isset( $_POST['remove_row'] ) && ! isset( $_POST['link_start'] ) ) {
 			return array();
 		}
 
@@ -1593,6 +1593,13 @@ class Event_Review_Screen {
 		// strips the separator, so "remove:7" silently arrived as "remove7".
 		if ( isset( $_POST['remove_row'] ) ) {
 			return array( 'notice' => $this->remove_manual( (int) $_POST['remove_row'], $event_id ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		}
+
+		// "entry id - competitor id", from the button beside a suggested pair.
+		if ( isset( $_POST['link_start'] ) ) {
+			$parts = explode( '-', sanitize_text_field( wp_unslash( $_POST['link_start'] ) ) );
+
+			return $this->start_list->link( $event_id, (int) ( $parts[0] ?? 0 ), (int) ( $parts[1] ?? 0 ) );
 		}
 
 		if ( 'import' === $action || 'import_paste' === $action ) {

@@ -119,6 +119,61 @@ class Start_List_Panel {
 	}
 
 	/**
+	 * Record that a start-list spelling is a confirmed competitor.
+	 *
+	 * Stores the entry's name as an alias of the competitor, which is what makes
+	 * "Daniel Sullivan" on Racesignup meet "Dan Sullivan" in MapRun — here and
+	 * at every later event. An alias already pointing at someone else is left
+	 * alone: re-pointing one is a decision for the Competitors screen, not a
+	 * side effect of a button on an event.
+	 *
+	 * @param int $event_id      Event id.
+	 * @param int $entry_id      Start entry id.
+	 * @param int $competitor_id Competitor the entry is the same person as.
+	 * @return array<string,mixed>
+	 */
+	public function link( int $event_id, int $entry_id, int $competitor_id ): array {
+		$entry = null;
+		foreach ( $this->repo->for_event( $event_id ) as $candidate ) {
+			if ( (int) $candidate['id'] === $entry_id ) {
+				$entry = $candidate;
+			}
+		}
+
+		$competitor = null;
+		foreach ( $this->competitors->all() as $candidate ) {
+			if ( (int) $candidate['id'] === $competitor_id ) {
+				$competitor = $candidate;
+			}
+		}
+
+		if ( ! $entry || ! $competitor ) {
+			return array( 'errors' => array( __( 'That entry or competitor no longer exists.', 'mvoc-streeto' ) ) );
+		}
+
+		$existing = $this->competitors->aliases()[ $entry['entry_key'] ] ?? null;
+
+		if ( null !== $existing && (int) $existing !== $competitor_id ) {
+			return array(
+				'errors' => array(
+					__( 'That spelling is already linked to a different competitor. Correct it on the Competitors screen if that is a mistake.', 'mvoc-streeto' ),
+				),
+			);
+		}
+
+		$this->competitors->link_alias( (string) $entry['entry_key'], $competitor_id );
+
+		return array(
+			'notice' => sprintf(
+				/* translators: 1: start list name, 2: competitor name. */
+				__( '%1$s on the start list is now linked to %2$s.', 'mvoc-streeto' ),
+				trim( $entry['first_name'] . ' ' . $entry['surname'] ),
+				(string) $competitor['display_name']
+			),
+		);
+	}
+
+	/**
 	 * Read an uploaded workbook and store its entries.
 	 *
 	 * @param int $event_id Event id.
@@ -295,6 +350,8 @@ class Start_List_Panel {
 			<p><?php esc_html_e( 'Everyone on the start list has a result.', 'mvoc-streeto' ); ?></p>
 		<?php endif; ?>
 
+		<?php $this->render_suggestions( $checked ); ?>
+
 		<?php if ( $wrong ) : ?>
 			<h3><?php esc_html_e( 'Ran a different course from the one entered', 'mvoc-streeto' ); ?></h3>
 			<ul>
@@ -334,6 +391,58 @@ class Start_List_Panel {
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
+		<?php
+	}
+
+	/**
+	 * Entries and runners that look like the same person spelt two ways.
+	 *
+	 * @param array<string,mixed> $checked Output of the checker.
+	 */
+	private function render_suggestions( array $checked ): void {
+		$pairs = ( new Start_List_Checker() )->suggest_links( $checked );
+
+		if ( ! $pairs ) {
+			return;
+		}
+
+		?>
+		<h3><?php esc_html_e( 'Possibly the same person', 'mvoc-streeto' ); ?></h3>
+		<p class="description" style="max-width:55em;">
+			<?php esc_html_e( 'On the start list with no result, and in the results without being on the list — with the same surname and a similar first name. If they are the same person, link them: the start-list spelling is remembered for every event.', 'mvoc-streeto' ); ?>
+		</p>
+		<table class="widefat striped" style="max-width:60em;">
+			<tbody>
+				<?php foreach ( $pairs as $pair ) : ?>
+					<tr>
+						<td>
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: 1: name on the start list, 2: name in MapRun. */
+									__( 'Start list: %1$s — MapRun: %2$s', 'mvoc-streeto' ),
+									trim( $pair['entry']['first_name'] . ' ' . $pair['entry']['surname'] ),
+									trim( (string) ( $pair['run']['first_name'] ?? '' ) . ' ' . (string) ( $pair['run']['surname'] ?? '' ) )
+								)
+							);
+							?>
+						</td>
+						<td>
+							<?php if ( ! empty( $pair['run']['competitor_id'] ) ) : ?>
+								<button type="submit" name="link_start" class="button"
+									value="<?php echo esc_attr( (int) $pair['entry']['id'] . '-' . (int) $pair['run']['competitor_id'] ); ?>">
+									<?php esc_html_e( 'Same person — link', 'mvoc-streeto' ); ?>
+								</button>
+							<?php else : ?>
+								<a href="<?php echo esc_url( add_query_arg( 'page', Admin_Menu::SLUG . '-names', admin_url( 'admin.php' ) ) ); ?>">
+									<?php esc_html_e( 'Confirm the MapRun name first', 'mvoc-streeto' ); ?>
+								</a>
+							<?php endif; ?>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
 		<?php
 	}
 }
