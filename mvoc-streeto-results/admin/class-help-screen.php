@@ -259,7 +259,7 @@ class Help_Screen {
 		</ul>
 
 		<p><strong><?php esc_html_e( 'Start list check.', 'mvoc-streeto' ); ?></strong>
-			<?php esc_html_e( 'On an event\'s results screen, upload the start list exported from Racesignup (Excel format). It lists who entered and has no result — tick the ones who did not start to record them as DNS — who ran a different course from the one entered, and who ran without being listed. A DNS mark changes no score or position. Uploading a newer export keeps the DNS marks on anyone still listed.', 'mvoc-streeto' ); ?></p>
+			<?php esc_html_e( 'On an event\'s results screen, upload the start list exported from Racesignup (Excel format). It lists who entered and has no result — tick the ones who did not start to record them as DNS — who ran a different course from the one entered, and who ran without being listed. A DNS mark changes no score or position. Where someone is spelt differently on Racesignup and in MapRun (Daniel and Dan), they are listed under "Possibly the same person"; "Same person — link" remembers the start-list spelling for every event, once the MapRun name has been confirmed. Uploading a newer export keeps the DNS marks on anyone still listed.', 'mvoc-streeto' ); ?></p>
 
 		<h3><?php esc_html_e( 'Confirm names', 'mvoc-streeto' ); ?></h3>
 		<p><?php esc_html_e( 'Tells the plugin who each name MapRun sent that it does not yet recognise belongs to. Each answer is remembered, so a spelling is only ever asked about once — and a row left unresolved does not score until it is.', 'mvoc-streeto' ); ?></p>
