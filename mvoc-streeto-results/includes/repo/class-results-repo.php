@@ -62,6 +62,35 @@ class Results_Repo {
 	}
 
 	/**
+	 * Competitors who have a result in a season before this one.
+	 *
+	 * "Before" is by date where the season has any: viewing 2025/26 must not
+	 * count 2026/27 as history. A season with no dated event falls back to
+	 * every other season.
+	 *
+	 * @param int         $series_id   The season being looked at.
+	 * @param string|null $first_date  Date of its first event, Y-m-d.
+	 * @return array<int,bool> Competitor id => true.
+	 */
+	public function competitors_before_series( int $series_id, ?string $first_date ): array {
+		global $wpdb;
+
+		$results = Schema::table( 'results' );
+		$events  = Schema::table( 'events' );
+		$where   = $first_date
+			? $wpdb->prepare( 'e.series_id <> %d AND e.event_date < %s', $series_id, $first_date )
+			: $wpdb->prepare( 'e.series_id <> %d', $series_id );
+
+		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			"SELECT DISTINCT r.competitor_id FROM `{$results}` r
+			 INNER JOIN `{$events}` e ON e.id = r.event_id
+			 WHERE r.competitor_id IS NOT NULL AND r.is_withdrawn = 0 AND {$where}" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		);
+
+		return array_fill_keys( array_map( 'intval', $ids ?: array() ), true );
+	}
+
+	/**
 	 * Result rows for one MapRun source, used when reconciling an import.
 	 *
 	 * @param int $event_source_id Source id.

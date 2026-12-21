@@ -94,6 +94,17 @@ class Admin_Menu {
 			array( $competitors, 'render' )
 		);
 
+		// Beside Competitors, where its corrections are made: the season's first
+		// appearances, to check Ladies, M55 and W55 against.
+		add_submenu_page(
+			self::SLUG,
+			__( 'New competitors', 'mvoc-streeto' ),
+			__( 'New competitors', 'mvoc-streeto' ),
+			Plugin::CAPABILITY,
+			self::SLUG . '-new',
+			array( new New_Competitors_Screen(), 'render' )
+		);
+
 		// Last of the daily-work screens, and deliberately after Competitors:
 		// the standings are only worth checking once the names behind them are
 		// confirmed, which is the screen above.

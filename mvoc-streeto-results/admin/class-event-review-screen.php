@@ -43,6 +43,8 @@ class Event_Review_Screen {
 
 	private Importer $importer;
 
+	private Start_List_Panel $start_list;
+
 	/**
 	 * @param Events_Repo|null      $events      Events persistence.
 	 * @param Results_Repo|null     $results     Results persistence.
@@ -59,6 +61,7 @@ class Event_Review_Screen {
 		$this->results     = $results ?? new Results_Repo();
 		$this->competitors = $competitors ?? new Competitors_Repo();
 		$this->importer    = $importer ?? new Importer();
+		$this->start_list  = new Start_List_Panel( null, $this->competitors );
 	}
 
 	/**
@@ -123,7 +126,7 @@ class Event_Review_Screen {
 
 			<?php $this->render_event_picker( $event ); ?>
 
-			<form method="post">
+			<form method="post" enctype="multipart/form-data">
 				<?php wp_nonce_field( self::NONCE ); ?>
 
 				<h2><?php esc_html_e( 'Results post', 'mvoc-streeto' ); ?></h2>
@@ -209,6 +212,9 @@ class Event_Review_Screen {
 						</button>
 					</p>
 				</details>
+
+				<h2><?php esc_html_e( 'Start list check', 'mvoc-streeto' ); ?></h2>
+				<?php $this->start_list->render( $event_id, $effective ); ?>
 
 				<h2><?php esc_html_e( '2. Duplicates', 'mvoc-streeto' ); ?></h2>
 				<?php $this->render_duplicates( $duplicates ); ?>
@@ -1616,6 +1622,20 @@ class Event_Review_Screen {
 				'errors'    => $result['errors'],
 				'unmatched' => $result['unmatched'],
 				'recovered' => $result['recovered'] ?? array(),
+			);
+		}
+
+		if ( Start_List_Panel::handles( $action ) ) {
+			$series = $this->series_for( $event );
+
+			return $this->start_list->handle(
+				$action,
+				$event,
+				Results_Repo::effective_rows(
+					$this->results->for_event( $event_id ),
+					$this->events->scoring_config( $series ),
+					$this->events->rule_set_for_event( $event )
+				)
 			);
 		}
 

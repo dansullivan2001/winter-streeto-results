@@ -258,6 +258,9 @@ class Help_Screen {
 			</li>
 		</ul>
 
+		<p><strong><?php esc_html_e( 'Start list check.', 'mvoc-streeto' ); ?></strong>
+			<?php esc_html_e( 'On an event\'s results screen, upload the start list exported from Racesignup (Excel format). It lists who entered and has no result — tick the ones who did not start to record them as DNS — who ran a different course from the one entered, and who ran without being listed. A DNS mark changes no score or position. Uploading a newer export keeps the DNS marks on anyone still listed.', 'mvoc-streeto' ); ?></p>
+
 		<h3><?php esc_html_e( 'Confirm names', 'mvoc-streeto' ); ?></h3>
 		<p><?php esc_html_e( 'Tells the plugin who each name MapRun sent that it does not yet recognise belongs to. Each answer is remembered, so a spelling is only ever asked about once — and a row left unresolved does not score until it is.', 'mvoc-streeto' ); ?></p>
 		<ul style="list-style:disc;margin:0 0 1.5em 1.5em;max-width:55em;">
@@ -317,6 +320,14 @@ class Help_Screen {
 				);
 				?>
 			</li>
+		</ul>
+
+		<h3><?php esc_html_e( 'New competitors', 'mvoc-streeto' ); ?></h3>
+		<p><?php esc_html_e( 'For each event, the people whose first entry of the season is that event — so event 1 is the whole field. It is the list to check Ladies, M55 and W55 against, and it changes no data.', 'mvoc-streeto' ); ?></p>
+		<ul style="list-style:disc;margin:0 0 1.5em 1.5em;max-width:55em;">
+			<li><?php esc_html_e( 'Each row shows what the plugin holds, what MapRun said about gender and age at that event, and the age category from the start list if one was uploaded. A shaded row has a note saying where they disagree.', 'mvoc-streeto' ); ?></li>
+			<li><?php esc_html_e( 'A name with a question mark has not been confirmed yet, so no category is held for it. Confirm it first; corrections to a category are made on Competitors.', 'mvoc-streeto' ); ?></li>
+			<li><?php esc_html_e( 'Tick "Hide anyone who ran in an earlier season" to see only people the plugin has never recorded.', 'mvoc-streeto' ); ?></li>
 		</ul>
 
 		<h3><?php esc_html_e( 'League table', 'mvoc-streeto' ); ?></h3>

@@ -27,6 +27,43 @@ from a description of the event. To add a scheme, write one class implementing
 `Scoring_Scheme` in `includes/domain/class-scheme-<name>.php` and add it to
 `Scoring_Scheme_Registry`; the validator, the screen and the prompt pick it up.
 
+## Start list check
+
+Export the start list from Racesignup in Excel format and upload it on an event's
+results screen (**Start list check**, under the import). The plugin reads the Course,
+Firstname, Surname, Age Category and Club columns by heading, so the export can be
+re-ordered or extended without breaking it.
+
+It then sets the entries beside the uploads:
+
+- **Entered, no result** — each of these either did not start or has an upload
+  missing or filed under another name. Tick the ones who did not start and save, and
+  they are recorded as **DNS**. A **Mark everyone not accounted for as DNS** button
+  does the lot in one go, once the names are confirmed. Nothing is marked
+  automatically.
+- **Ran a different course from the one entered**, and **ran but not on the start
+  list** (entered on the day, or under another name).
+
+A DNS mark is a record, not a score: a runner who did not start has no result row, so
+nothing about the ranking changes. Someone marked DNS who then turns up with a result
+is flagged and counts as having started. Uploading a fresh export — after late entries —
+adds the new entries, drops withdrawn ones and **keeps every DNS mark** on those still
+listed. Names are matched through confirmed competitors where there are any, then by
+normalised name, the way the rest of the plugin matches, so a spelling the start list
+and MapRun disagree on needs confirming on **Confirm names** before it will match.
+
+## New competitors
+
+**StreetO Results → New competitors** lists, for each event, the people whose first
+entry of the season is that event — so event 1 is the whole field and later events show
+who is new since. Each row shows what the plugin holds (Ladies, M55, W55), what MapRun
+said about gender and age at that event, and the start list's age category if one was
+uploaded, and notes any disagreement, so the three categories can be checked quickly. A
+runner whose name has not been confirmed is listed with a link to **Confirm names**,
+because no category is held for them yet. *Hide anyone who ran in an earlier season*
+narrows the list to people the plugin has never seen. It is read-only; corrections are
+made on **Competitors**.
+
 ## Why
 
 The job used to run like this: read the results out of MapRun, key them into a spreadsheet,

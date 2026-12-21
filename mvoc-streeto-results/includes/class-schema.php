@@ -82,8 +82,12 @@ class Schema {
 	 *    to see that on the row. Defaults to empty, which is the honest reading
 	 *    of every row imported before the column existed: unrecorded, not
 	 *    MapRun's.
+	 * 16: start_entries — a Racesignup start list per event, one row per
+	 *    runner and course, with the co-ordinator's DNS mark against it. A new
+	 *    table rather than columns on results: a runner who did not start has
+	 *    no result row to carry anything.
 	 */
-	public const DB_VERSION = 15;
+	public const DB_VERSION = 16;
 
 	public const OPTION_DB_VERSION = 'mvoc_streeto_db_version';
 
@@ -103,6 +107,7 @@ class Schema {
 		'result_competitors',
 		'overrides',
 		'scoring_rule_sets',
+		'start_entries',
 	);
 
 	/**
@@ -670,6 +675,29 @@ class Schema {
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id)
+		) {$charset};";
+
+		// The start list imported from Racesignup, one row per runner and
+		// course. entry_key is the normalised name, so a re-import finds the
+		// same entry again and keeps its DNS mark. is_dns is the co-ordinator's
+		// decision and is never written by an import.
+		$table = self::table( 'start_entries' );
+		$sql[] = "CREATE TABLE {$table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			event_id bigint(20) unsigned NOT NULL,
+			entry_key varchar(190) NOT NULL,
+			first_name varchar(100) NOT NULL DEFAULT '',
+			surname varchar(100) NOT NULL DEFAULT '',
+			fed_id varchar(20) NOT NULL DEFAULT '',
+			age_category varchar(10) NOT NULL DEFAULT '',
+			course_label varchar(20) NOT NULL DEFAULT '',
+			club varchar(100) NOT NULL DEFAULT '',
+			entry_class varchar(50) NOT NULL DEFAULT '',
+			start_time varchar(20) NOT NULL DEFAULT '',
+			is_dns tinyint(1) NOT NULL DEFAULT 0,
+			PRIMARY KEY  (id),
+			KEY event_id (event_id),
+			UNIQUE KEY event_entry (event_id,entry_key,course_label)
 		) {$charset};";
 
 		// An audit trail of corrections. Kept separate from `results` so that a

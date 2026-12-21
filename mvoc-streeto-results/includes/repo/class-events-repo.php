@@ -548,6 +548,8 @@ class Events_Repo {
 		// longer exists.
 		$wpdb->delete( Schema::table( 'event_organisers' ), array( 'event_id' => $event_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
+		$wpdb->delete( Schema::table( 'start_entries' ), array( 'event_id' => $event_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
 		$wpdb->delete( Schema::table( 'events' ), array( 'id' => $event_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
 		return true;
